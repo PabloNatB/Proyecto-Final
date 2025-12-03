@@ -1,0 +1,351 @@
+\documentclass{article}
+
+% Si compilas con xelatex/lualatex:
+\usepackage{fontspec}       % requiere xelatex o lualatex
+\usepackage[spanish]{babel}
+\usepackage{textcomp}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{csvsimple}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+    % o usa algorithmicx + algpseudocode
+%\usepackage{minted}         % requiere -shell-escape al compilar
+\usepackage{xcolor}
+\usepackage{enumitem}       % necesario para opciones avanzadas en enumerate
+      % cargar al final del preámbulo
+%\usepackage[colorlinks=true, linkcolor=black, urlcolor=black]{hyperref}
+
+\usepackage{portadaUAQxelatex} 
+\usepackage{hyperref} 
+% Definiciones propias
+\definecolor{LightGray}{gray}{0.9}
+
+% Opciones de hyperref 
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+
+\begin{document}
+
+\actividad{Proyecto Final}
+%\profesor{Dr. Jorge Luis Pérez Ramos}  
+\fecha{\today}  
+
+% Crear portada (sin parámetros)
+\crearportada{}
+
+\tableofcontents
+\newpage
+
+\section{Caminata Aleatoria 1D}
+
+\subsection{Introducción}
+
+La caminata aleatoria es un ejemplo de un proceso donde la siguiente posición depende únicamente de la posición anterior, es útil para modelar fenómenos financieros, movimientos de partículas, etc.\\
+En este ejemplo modelamos el valor del stock de una empresa, cada 10 min la acción puede subir o bajar con igual probabilidad y medir cuántas veces pasa de ganar valor a perderlo o viceversa.
+\\Repetimos este experimento varias veces para encontrar la media ponderada y de ahí estimar el valor esperado.
+
+\subsection{Enunciado}
+Implementa en el lenguaje que creas necesario un código para múltiples caminantes aleatorios, cada uno de
+los caminantes representa el comportamiento monetario de n empresas. La zona por encima del eje x
+representa ganancias y pérdidas por debajo del eje. Para efectos prácticos define 10 empresas como Empresa
+$1, 2, 3, \cdots k$. \\
+Se debe de hacer un corte de estatus (ganancia/perdida) cada 10 min durante un lapso de 15 días,
+cada lectura se considera una iteración del randomwalk. Usa una distribución uniforme para la generación de
+los valores aleatorios. \\
+Determina:
+\begin{enumerate}
+    \item  Determina el número de veces en el que una empresa dejo de ganar y comenzó a perder, y
+        viceversa (cruces en $y = 0$) para cada una de las caminatas. Usa un gráfico para sintetizar la
+        información. Usa un gráfico de frecuencias de cruces en cero por caminata.
+    \item Para ejemplificar la experimentación del punto 1, agrega un gráfico donde se vean las
+        caminatas aleatorias y resaltar los cruces con el eje X.
+    \item Determina el número de cambios de estatus de ganancia/perdida esperada para una nueva
+        empresa $k + 1$.
+    \item Se asumiendo que cada iteración tiene la misma probabilidad $p$ de pasar de perdida a
+        ganancia, y viceversa. También se asume que los indicadores de cruce para todas las
+        empresas son aproximadamente independientes, entonces se puede calcular:\\ \\
+                $p = \frac{\text{número promedio de cruces}}{\text{número de iteraciones}}$\\ \\
+        Determina la probabilidad estimada de cambio de estatus en una lectura en promedio global.
+    \item Considera el experimento como un modelo binomial. \\
+            \- ¿Cuál sería el número esperado de cruces para una empresa nueva con el mismo
+comportamiento de mercado para un numero de 1500 lecturas?\\
+            \- Determina la varianza, la desviación estándar y argumenta los resultados. 
+\end{enumerate}
+        
+\subsection{Solución}
+
+\textbf{Número de cruces}: Se encontró que el promedio de número de cruces se aproximó a 36 por cada 2160 períodos de 10 min.\\
+Graficando con 10 mil simulaciones obtenemos esto:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{e1_dist.png}
+\end{figure}
+
+\textbf{Caminatas}: Las 10 caminatas graficadas se ven de la siguiente manera:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{e1_all_plots.png}
+\end{figure}
+
+Para distinguir mejor, una en particular se ve así:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{e1_1_plot.png}
+\end{figure}
+
+\textbf{Número de cambios}: Lo que se acaba de calcular es la media ponderada la sacar el promedio de cruces en distintas empresas, esto es la definición teórica del valor esperado,
+por lo que podemos usar este valor como estimado para el número de cruces en la empresa $k + 1$, el cual es de 36 cruces.
+
+\textbf{Probabilidades}: En promedio hubo 36 cruces por cada 2160 iteraciones, dándonos una probabilidad de:
+
+\begin{equation*}
+    p = \frac{36}{2160}= \frac{6\cdot 6}{6\cdot 6\cdot 6\cdot 10}=\frac{1}{60} \approx 0.01666
+\end{equation*}
+
+\textbf{Medidas de dispersión} Si ahora tuviéramos 1500 mediciones sólo habría que multiplicar por la probabilidad de cruce de cada medición:
+
+\begin{equation*}
+    \text{Ncruces} = 1500 \cdot 0.01666 = 25
+\end{equation*}
+
+Por lo que en promedio tendríamos 25 cruces.\\
+Para la varianza calculamos como sigue usando los resultados del código $76, 20, 53, 10, 46, 8, 50, 16, 51, 27$:
+\begin{itemize}
+    \item Calculamos la media, nos da $35.7$
+    \item Le restamos la media a cada valor y elevamos al cuadrado, nos da $4606.3512225$.
+    \item Dividimos entre $n - 1$, dando $511.8168025$
+\end{itemize}
+
+Por lo que la varianaz es igual a: $Var = 511.8168025$\\
+
+Y la desviación estándar es la raíz de la varianza: $std = \sqrt{511.8168025} \approx 22.6234$
+
+Vemos que respecto a la media, estas medidas de dispersión son altísimas, lo que quiere decir que los valores no están tan concentrados en la media.
+
+\subsection{Conclusiones}
+
+Vemos que este método de simulación puede llegar a ser útil para calcular el valor esperado si fuera muy complejo predecirlo de forma teórica, como este caso donde 
+depende de procesos aleatorios.
+\\También vemos que si aumentamos el número de simulaciones la gráfica de frecuencias toma una curva decreciente, 
+esto podría explicarse entendiendo que cada cruce es un evento casi independiente de los otros (sólo depende de la posición anterior), por lo que a mayor cantidad de cruces, mayor cantidad de eventos indepentientes tienen que suceder.
+
+
+\subsection{Referencias}
+
+Britannica Editors (2025, November 10). random walk. Encyclopedia Britannica. https://www.britannica.com/science/random-walk
+
+\subsection{Pseudocódigo}
+
+\begin{algorithm}[H]
+\caption{RandomWalk}
+\begin{algorithmic}[1]
+\Procedure{RandomWalk}{$n$}
+    \State $x \gets 0$
+    \State $t \gets 0$
+    \State $numIter \gets 0$
+    \State $numCruces \gets 0$
+    \State $xList \gets [0]$
+    \State $tList \gets [0]$
+    
+    \For{$i = 1$ to $n$}
+        \State $step \gets$ RandomChoice($-1, 1$)
+        \State $x \gets x + step$
+        \State $t \gets t + 1$
+        \State $numIter \gets numIter + 1$
+        
+        \If{$x = 0$}
+            \State $numCruces \gets numCruces + 1$
+        \EndIf
+        
+        \State append($xList$, $x$)
+        \State append($tList$, $t$)
+    \EndFor
+    
+    \State $p \gets numCruces / numIter$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+
+\newpage
+
+
+\section{Caminata Aleatoria 2D}
+
+\subsection{Introducción}
+\subsection{Enunciado}
+\subsection{Solución}
+\subsection{Conclusiones}
+
+
+
+\subsection{Referencias}
+
+\subsection{Pseudocódigo}
+
+
+\newpage
+
+
+\section{Cadenas de Markov}
+
+\subsection{Introducción}
+Las Cadenas de Markov son modelos que no requieren antecedentes históricos complejos, sino que su proyección depende únicamente del estado actual del sistema (Ross, 2019). 
+Existe varios escenarios de aplicación para estudiar el comportamiento de los factores, pero para este ejercicio se modeló el comportamiento de 
+30,000 consumidores frente a tres productos competidores. Utilizando la librería NumPy para el manejo matricial, se simuló la evolución del mercado durante 
+50 meses con el objetivo de determinar si existe una tendencia de estabilización.
+
+
+\subsection{Enunciado}
+
+Una empresa que realiza estudios de mercado está estudiando los patrones de compra para tres productos
+que son competidores entre sí. La empresa ha determinado el porcentaje de compradores que cambiarían de
+un producto a otro después de un mes de uso (suponga que cada comprador adquiere uno de los tres
+productos y que los porcentajes no cambian de un mes a otro). Esta información se presenta en forma de
+matriz:
+
+Donde $P_{ij}$ define el porcentaje que cambia del producto $j$ al producto $i$,
+
+\[
+P =
+\begin{pmatrix}
+0.65 & 0.05 & 0.05 \\
+0.25 & 0.90 & 0.10 \\
+0.10 & 0.05 & 0.85
+\end{pmatrix}
+\]
+
+
+Por ejemplo, $P_{12} = 0.25$ significa que el 25\% de los
+consumidores que compran el producto 2 cambia al producto 1 después de un mes. Suponga que existe un
+total de 30,000 consumidores.
+\[
+\mathbf{x}_a = \begin{pmatrix}10^3\\10^3\\10^3\end{pmatrix}, \qquad
+\mathbf{x}_b = \begin{pmatrix}0\\30\cdot 10^3\\0\end{pmatrix}.
+\]
+
+
+\begin{enumerate}
+    \item Programe la cadena de Markov. Pruebe las dos condiciones iniciales con $50 \geq n \geq 1$.
+    \begin{enumerate}
+        \item ¿Qué es lo que sucede? Con respecto a la evolución de los resultados.
+        \item ¿Qué sucede al cambiar las condiciones iniciales?
+    \end{enumerate}
+    
+    \item Represente la cadena de Markov mediante un grafo en Draw.io (por ejemplo).
+    \begin{enumerate}
+        \item ¿Qué interpretación se le puede dar a esto?
+    \end{enumerate}
+\end{enumerate}
+\subsection{Solución}
+Al observar las gráficas generadas, notamos un comportamiento que tiende a la estabilidad.
+\\Dentro de los primeros 15 meses el mercado presenta alta volatilidad. En el caso A, el producto 1 pierde participación en el mercado rápidamente, cayendo más o menos de 10,000 a 3,750 clientes, mientras que el producto 2 crece rápidamente gracias a la gran fidelidad de sus clientes.
+\\A partir del mes 20 las líneas se aplanan. Esto significa que se llegó a un equilibrio donde cada producto se mantiene fijo en cuestión de consumidores. Siendo el producto 2 el que domina el mercado sobre los otros dos, con cerca del 59% de participación.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{casoa.jpeg}
+\end{figure}
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{casob.jpeg}
+\end{figure}
+
+\textbf{¿Qué sucede al cambiar las condiciones iniciales?}\\
+Al comparar el caso A (inicio equitativo con 10k consumidores cada producto) con el caso B (dominio inicial del Producto 2 con 30k consumidores), los resultados finales son idénticos.
+\\Esto demuestra que a largo plazo, la participación de mercado depende exclusivamente de que tan leales son los clientes y no de la cantidad inicial de ellos. Obviamente pueden existir miles de factores tanto internos como externos que pudieran afectar cada producto y su desempeño en el mercado pero en las cadenas de Markov no se toman en cuenta.
+
+\textbf{Represente la cadena de Markov mediante un grafo en Draw.io}\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{graph.jpeg}
+\end{figure}
+
+
+\textbf{¿Qué interpretación se le puede dar a esto?}\\
+El nodo del producto 2 tiene un retorno de 0.90. Esto significa que retiene al 90\% de sus clientes cada mes, generando una base de usuarios solida. 
+Además, recibe flujos constantes del producto 1 (0.25).
+\\El producto 1 tiene una retención baja de 0.65 comparado con los otros 2 productos. Visualmente, es un nodo con `fugas grandes', 
+perdiendo el 35\% de su base de clientes cada mes hacia la competencia, lo que explica por qué termina con la menor participación a 
+pesar de haber empezado igual que los demás en el caso A.
+\\Y por ultimo el producto 3 su tasa de retención es del 0.85 lo cual es bastante decente. Este producto no logra igualar la fuerza del producto 2, 
+pero su capacidad de fidelización le permite ser un competidor con una participación estable, manteniéndose lejos de la crisis que sufre el producto 1.
+
+
+\subsection{Conclusiones}
+La simulación prueba que una gran base de usuarios inicial, por ejemplo en el caso B, no es sostenible si el producto no tiene buena retención. 
+El mercado siempre se ajustará a que tan fieles son los usuarios con los productos de su preferencia.
+\\Teniendo como resultados que el producto 2 se establece como líder con el 59\%, seguido del producto 3 con el 28\% y finalmente el producto 1 con el 13\%.
+Quizá para el producto 1, la inversión no debería ir a publicidad para lograr captación de usuarios, sino que deberían mejorar el producto para alcanzar mayor 
+retención de clientes.
+
+
+\subsection{Referencias}
+Ross, S. M. (2019). Introduction to probability models (12th ed.). Academic Press.
+\subsection{Pseudocódigo}
+
+
+\begin{enumerate}[leftmargin=*, label=\textbf{Paso \arabic*:}, align=left]
+    \item \textbf{Preparar los datos}
+    \begin{enumerate}[label=\arabic*., leftmargin=*]
+        \item Definir la Matriz $P$ con los porcentajes de cambio de los 3 productos.
+        \begin{itemize}
+            \item \textit{Comentario:} $P$ es una matriz $3 \times 3$ donde $p_{ij}$ representa la probabilidad de cambiar del producto $i$ al producto $j$.
+        \end{itemize}
+        \item Fijar el tiempo de la simulación en 50 meses.
+    \end{enumerate}
+    
+    \item \textbf{Crear una función para simular y no escribir doble}
+    \begin{enumerate}[label=\arabic*., leftmargin=*]
+        \item Recibir la cantidad de clientes iniciales.
+        \begin{itemize}
+            \item \textit{Comentario:} Vector $\vec{c}_0 = c_1, c_2, c_3^T$ con clientes iniciales por producto.
+        \end{itemize}
+        \item Crear una lista para ir guardando la historia mes a mes.
+        \item Ciclo que se repite 50 veces:
+        \begin{enumerate}
+            \item Multiplicar la Matriz $P$ por los clientes actuales para saber cómo se movieron:
+                  $\vec{c}_{t} = P \times\vec{c}_{t-1}$
+            \item Guardar el nuevo resultado en la lista.
+            \item Actualizar el dato de `clientes actuales' para la siguiente vuelta.
+        \end{enumerate}
+        \item Acomodar los datos por producto para que se puedan graficar las líneas.
+        \item Generar la gráfica y mostrar los números finales en pantalla.
+    \end{enumerate}
+    
+    \item \textbf{Ejecutar los escenarios}
+    \begin{enumerate}[label=\arabic*., leftmargin=*]
+        \item \textbf{Caso A:} Poner 10,000 clientes en cada producto y correr la función.
+        \begin{itemize}
+            \item \textit{Comentario:} $\vec{c}_0 = 10000, 10000, 10000^T$
+        \end{itemize}
+        \item \textbf{Caso B:} Poner 30,000 clientes solo en el Producto 2 y correr la función.
+        \begin{itemize}
+            \item \textit{Comentario:} $\vec{c}_0 = 0, 30000, 0^T$
+        \end{itemize}
+        \item Fin del programa.
+    \end{enumerate}
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{flujo.jpeg}
+\end{figure}
+
+
+\end{document}

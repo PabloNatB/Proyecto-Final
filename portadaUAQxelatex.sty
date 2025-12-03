@@ -1,0 +1,123 @@
+%portadaUAQxelatex.sty
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{portadaUAQxelatex}[2024/01/01 Portada UAQ Personalizada para XeLaTeX]
+
+\RequirePackage{fontspec} % For XeLaTeX
+\RequirePackage[spanish]{babel}
+\RequirePackage{graphicx}
+\RequirePackage{geometry}
+\RequirePackage{anyfontsize}
+\RequirePackage{titling}
+\RequirePackage{multirow}
+\RequirePackage{amsmath}
+\RequirePackage{amsfonts}
+\RequirePackage{amssymb}
+\RequirePackage{tikz}
+\RequirePackage{listings}
+\usetikzlibrary{shapes, backgrounds}
+\RequirePackage{enumitem}
+
+% Configuración de geometría
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=2.5cm,
+    right=2.5cm,
+}
+
+\graphicspath{
+    {../}           % Una carpeta arriba
+}
+
+% Comando personalizado para logos alineados
+\newcommand{\twologos}[2]{
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[height=2.2cm, keepaspectratio]{#1}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[height=2.2cm, keepaspectratio]{#2}
+    \end{minipage}
+}
+
+% VALORES CONSTANTES (modifica aquí una sola vez)
+\newcommand{\alumnoconstante}{Pedro Eduardo Avila Cisnero, Pablo Natera Bravo y Luis Rivera Uribe}  % ⬅ NOMBRE FIJO
+\newcommand{\universidadconstante}{Universidad Autónoma de Querétaro}
+\newcommand{\facultadconstante}{Facultad de Informática}
+\newcommand{\direccionconstante}{Av. de las Ciencias Sin Número, Campus Juriquilla, Juriquilla, Querétaro, Qro. C.P. 76230 México}
+
+% Variables modificables por documento
+\newcommand{\materiaactual}{Procesos Estocásticos}
+\newcommand{\actividadactual}{CAMBIAR ACTIVIDAD}
+\newcommand{\profesoractual}{Dr. Jorge Luis Pérez Ramos}  % Valor por defecto
+\newcommand{\fechaactual}{\today}  % Valor por defecto
+
+% Comandos para modificar SOLO lo variable
+\newcommand{\materia}[1]{\renewcommand{\materiaactual}{#1}}
+\newcommand{\actividad}[1]{\renewcommand{\actividadactual}{#1}}
+\newcommand{\profesor}[1]{\renewcommand{\profesoractual}{#1}}
+\newcommand{\fecha}[1]{\renewcommand{\fechaactual}{#1}}
+
+% Comando principal para crear la portada
+\newcommand{\crearportada}{
+    \begin{titlepage}
+        \centering
+        
+        % Logos de Universidad y Facultad
+        \twologos{logo_uaq.png}{logo_facultad.jpg}
+        
+        \vspace{1cm}
+        
+        % Nombre de la Universidad y Facultad
+        {\fontsize{16}{18}\selectfont \bfseries \universidadconstante}
+        
+        \vspace{0.3cm}
+        
+        {\fontsize{14}{16}\selectfont \bfseries \facultadconstante}
+        
+        \vspace{2cm}
+
+        % Nombre de la Materia
+        {\fontsize{20}{22}\selectfont \bfseries \materiaactual}
+        
+        \vspace{1.5cm}
+        
+        % Línea decorativa
+        \rule{\textwidth}{0.4pt}
+        
+        \vspace{0.5cm}
+
+        % Tipo de documento
+        {\fontsize{18}{20}\selectfont \actividadactual}
+        
+        \vspace{0.5cm}
+        
+        % Línea decorativa
+        \rule{\textwidth}{0.4pt}
+        
+        \vspace{2cm}
+
+        % Información del alumno (CONSTANTE) y profesor (variable)
+        \begin{minipage}{0.8\textwidth}
+            \centering
+            \large
+            \begin{tabular}{r l}
+                \textbf{Alumnos:} & \alumnoconstante \\  %  SIEMPRE EL MISMO
+                & \\
+                \textbf{Profesor:} & \profesoractual \\  % CAMBIA POR DOCUMENTO
+            \end{tabular}
+        \end{minipage}
+
+        \vfill
+        
+        % Cuadro para lugar (CONSTANTE) y fecha (variable)
+        \fbox{
+            \begin{minipage}{0.9\textwidth}
+                \centering
+                {\large \direccionconstante \\ \fechaactual}  %  FECHA CAMBIA
+            \end{minipage}
+        }
+    \end{titlepage}
+}
